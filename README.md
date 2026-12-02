@@ -18,6 +18,7 @@ Página del curso: https://oneill162.github.io/tesi2105-poo/
 | `unidadF.html` | Unidad F: Arreglos y cadenas de caracteres (presentación interactiva con el Laboratorio F integrado) |
 | `unidadG.html` | Unidad G: Estructuras y uniones (presentación interactiva con el Laboratorio G integrado) |
 | `unidadH.html` | Unidad H: Clases y objetos (presentación interactiva con el Laboratorio H integrado) |
+| `repasoAH.html` | Repaso integrador de las Unidades A a H (presentación interactiva con el mapa para usar las presentaciones como referencia) |
 | `unidadO.html` | Unidad O: Tecnologías emergentes y ética en POO (presentación interactiva con la actividad de auditoría ética) |
 | `unidadI.html` | Unidad I: Herencia y polimorfismo (presentación interactiva con el Laboratorio I integrado) |
 | `unidadM.html` | Unidad M: Proyectos prácticos integradores (presentación interactiva con la actividad de arranque del proyecto final) |

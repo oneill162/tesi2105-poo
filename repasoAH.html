@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repaso integrador: Unidades A a H · TESI 2105</title>
+<meta name="description" content="TESI 2105 Programación Orientada a Objetos. Repaso integrador de las Unidades A a H: del código al ejecutable, decisiones y funciones, punteros, arreglos y cadenas, estructuras y clases. Incluye el mapa para usar las presentaciones como referencia.">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* Tema del repaso: el mapa de una línea de tren. Cada unidad es una estación con su color;
+   el repaso recorre la línea de la A a la H y en cada parada se baja a lo esencial. */
+:root{--ground:#F3F4F6;--tone:#E4E7EC;--tone2:#D2D7DF;--ink:#14213D;--soft:#4A5568;--accent:#1F3864;--field:#14213D;--field-ink:#F3F4F6;--hi:#FFC425;
+--code-bg:#14213D;--code-ink:#E8ECF3;--c-kw:#9CC7FF;--c-str:#FFD38A;--c-num:#A8E6C1;--c-cmt:#94A3B8;--si:#17694A;--no:#B3261E;
+--uA:#1B75BC;--uB:#2E7D32;--uC:#C25E00;--uD:#B3261E;--uE:#3346B0;--uF:#0D706C;--uG:#8A4B12;--uH:#6B2FA3}
+[hidden]{display:none!important}
+pre.code .ln.cur{background:rgba(255,196,37,.26)}
+.term{background:#0B1426}
+#map button.ch{box-shadow:inset 0 0 0 3px #8FA6CC;background:transparent}
+#map button.ch.seen{background:#8FA6CC}
+#map button.cur,#map button.ch.cur{background:var(--hi);box-shadow:none}
+pre.c19{font-size:19px;line-height:1.5;padding:12px 0}
+pre.c19 .ln{padding:0 18px}
+pre.c17{font-size:17px;line-height:1.42;padding:10px 0}
+pre.c17 .ln{padding:0 16px}
+pre.c20{font-size:20px;line-height:1.55;padding:14px 0}
+pre.c20 .ln{padding:0 20px}
+.msg{background:var(--tone);padding:12px 16px;font-size:21px;line-height:1.4;min-height:58px}
+.field-hi button:focus-visible,.field-hi a:focus-visible{outline-color:var(--ink)}
+
+/* la línea del tren */
+.linea{position:relative;display:grid;grid-template-columns:repeat(8,1fr);margin-top:auto}
+.linea::before{content:"";position:absolute;left:6%;right:6%;top:25px;height:8px;background:rgba(255,255,255,.22)}
+.linea .est{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:700;opacity:.42}
+.linea .est i{display:flex;width:58px;height:58px;border-radius:50%;background:var(--c);border:6px solid var(--field);box-shadow:0 0 0 4px var(--c);font:800 26px/46px var(--sans);font-style:normal;color:#fff;justify-content:center}
+.linea .est span{font-size:18px;text-align:center;line-height:1.2;max-width:140px}
+.linea .est.on{opacity:1}
+.linea .est.on i{box-shadow:0 0 0 4px var(--hi)}
+.chapter h1{font-size:92px}
+.chapter .lead{margin-top:22px;max-width:900px}
+
+/* portada */
+.pt-tag{display:inline-block;background:var(--hi);color:var(--ink);font-weight:700;font-size:20px;padding:6px 12px;margin-bottom:22px}
+
+/* recorrido A–H */
+.estaciones{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.estaciones a{display:flex;flex-direction:column;background:#fff;color:var(--ink);text-decoration:none;padding:14px 16px 14px;border-top:10px solid var(--c);min-height:200px;transition:transform .18s,box-shadow .18s}
+.estaciones a:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(20,33,61,.16)}
+.estaciones .l{font:800 40px/1 var(--sans);color:var(--c)}
+.estaciones h3{font-size:22px;margin-top:6px;line-height:1.2}
+.estaciones p{font-size:18px;line-height:1.35;color:var(--soft);margin-top:6px}
+.estaciones .ab{margin-top:auto;font-size:17px;font-weight:700;color:var(--c);padding-top:6px}
+
+/* cómo buscar */
+.teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.teclas div{background:#fff;padding:14px 16px}
+.teclas kbd{display:inline-block;font:700 22px var(--mono);background:var(--ink);color:#fff;padding:4px 12px;border-bottom:4px solid #000;margin-bottom:8px}
+.teclas p{font-size:19px;line-height:1.35}
+table.t.busca{font-size:20px}
+table.t.busca td,table.t.busca th{padding:8px 14px}
+table.t.busca td:last-child{white-space:nowrap;font-weight:700}
+table.t.busca code{font-size:18px}
+
+/* tabs de mensajes */
+.msgs [data-tab]{font:600 18px var(--sans);padding:10px 14px}
+.msgs .term{font-size:19px;line-height:1.45;margin-top:12px;min-height:0}
+.msgs .term .e{font-weight:600}
+.explica{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.explica>div{background:var(--tone);padding:14px 18px}
+.explica h3{font-size:22px}
+.explica p{font-size:20px;line-height:1.4;margin-top:4px}
+.badge{display:inline-block;font:700 16px var(--sans);padding:3px 9px;margin-left:8px;vertical-align:middle;color:#fff;background:var(--no)}
+.badge.w{background:#9A6B00}
+
+/* tarjetas de pregunta con respuesta */
+.qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.qgrid.c3{grid-template-columns:repeat(3,1fr)}
+.qc{background:#fff;padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-height:128px}
+.qc code{font:700 24px var(--mono);white-space:normal;color:var(--ink)}
+.qc button{align-self:flex-start;font-size:17px;padding:8px 12px}
+.qc .reveal{font-size:19px;line-height:1.35;border-left:6px solid var(--accent);padding-left:12px}
+.qc .reveal b{font-family:var(--mono)}
+.qc.shown{background:#FFFBEA}
+
+/* intervalo */
+.rango{display:flex;align-items:center;gap:18px;margin-top:6px}
+.rango input[type=range]{width:420px;accent-color:var(--accent)}
+.rango output{font:800 54px var(--mono);min-width:110px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.cmp>div{background:#fff;padding:14px 18px;border-top:8px solid var(--soft)}
+.cmp>div.mal{border-color:var(--no)}.cmp>div.bien{border-color:var(--si)}
+.cmp h3{font-size:21px}
+.cmp code.ex{display:block;font:700 23px var(--mono);margin:8px 0;white-space:normal}
+.cmp .res{font:800 30px var(--mono)}
+.cmp .res.v{color:var(--si)}.cmp .res.f{color:var(--no)}
+.cmp p{font-size:19px;line-height:1.35;margin-top:6px}
+
+/* paso a paso de la función */
+.marcos{display:flex;flex-direction:column;gap:10px}
+.marco{background:#fff;border-left:10px solid var(--c,var(--accent));padding:10px 14px}
+.marco h3{font:700 19px var(--mono);color:var(--soft)}
+.vars{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.vars div{background:var(--tone);padding:6px 12px;font-family:var(--mono)}
+.vars small{display:block;font-size:16px;color:var(--soft)}
+.vars b{font-size:26px}
+
+/* punteros */
+.mem{display:flex;gap:12px;align-items:stretch;margin-top:10px}
+.caja{background:#fff;padding:10px 14px;min-width:150px;border-top:8px solid var(--uE)}
+.caja small{display:block;font:600 16px var(--mono);color:var(--soft)}
+.caja b{display:block;font:800 34px var(--mono)}
+.caja.copia{border-top-style:dashed;opacity:.8}
+
+/* arreglo */
+.arr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.arr div{background:#fff;text-align:center;padding:8px 0;border-bottom:8px solid transparent;transition:background .25s,border-color .25s}
+.arr small{display:block;font:600 16px var(--mono);color:var(--soft)}
+.arr b{font:800 34px var(--mono)}
+.arr div.i{background:#FFF1C2}
+.arr div.pos{border-color:var(--uF)}
+.estado{display:flex;gap:10px;margin-top:12px}
+.estado div{background:var(--ink);color:#fff;padding:8px 14px;font-family:var(--mono)}
+.estado small{display:block;font-size:15px;opacity:.75}
+.estado b{font-size:28px}
+
+/* clase anatomía */
+.anat [data-tab]{font:600 18px var(--sans);padding:9px 13px}
+.anat pre .ln.lit{background:rgba(255,196,37,.3)}
+.nota{background:#fff;padding:14px 18px;font-size:21px;line-height:1.4;border-left:8px solid var(--uH)}
+.nota+.nota{margin-top:10px}
+
+/* veredictos */
+.ver button{font:700 20px var(--mono);padding:12px 14px;text-align:left;width:100%;background:#fff;color:var(--ink)}
+.ver button:hover{background:var(--ink);color:#fff}
+.ver button.si{background:#DDF2E6;color:var(--ink)}
+.ver button.no{background:#F9DEDC;color:var(--ink)}
+.ver button .v{float:right;font-family:var(--sans)}
+.ver{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* estrategia */
+.pasos{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:p}
+.pasos li{background:#fff;padding:16px 18px;counter-increment:p;min-height:150px}
+.pasos li::before{content:counter(p);display:block;font:800 40px/1 var(--sans);color:var(--accent);margin-bottom:6px}
+.pasos h3{font-size:22px}
+.pasos p{font-size:19px;line-height:1.38;margin-top:4px}
+.field-hi .q{font-size:56px;line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:1100px}
+.field-hi .timer{margin-top:24px}
+.resp{background:var(--ink);color:#fff;padding:14px 20px;font-size:21px;line-height:1.4;margin-top:16px;max-width:1000px}
+
+/* esencial */
+.ess{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;margin-top:20px}
+.ess div{display:grid;grid-template-columns:44px 1fr;align-items:baseline;font-size:20px;line-height:1.35;padding:6px 0;border-bottom:2px solid var(--tone2)}
+.ess b.l{font:800 28px var(--sans);color:var(--c)}
+.ess a{color:var(--ink)}
+.refs{font-size:19px;line-height:1.45;margin-top:18px;padding-left:22px}
+.refs li{margin-bottom:6px}
+.refs a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage" data-name="Repaso integrador · A a H" role="region" aria-roledescription="presentación" aria-label="Repaso integrador: Unidades A a H">
+
+<!-- 1 -->
+<section class="slide chapter" data-title="Portada">
+  <div style="display:flex;flex-direction:column;height:100%">
+    <span class="pt-tag" data-a style="align-self:flex-start">TESI 2105 · Programación Orientada a Objetos</span>
+    <h1 class="mask"><span>Repaso integrador</span></h1>
+    <h1 class="mask" style="color:var(--hi)"><span>Unidades A a H</span></h1>
+    <p class="lead" data-a>Ocho estaciones, un solo programa: del archivo .cpp hasta un objeto que protege sus propios datos.</p>
+    <div class="linea" data-a>
+      <div class="est on" style="--c:var(--uA)"><i>A</i><span>Introducción</span></div>
+      <div class="est on" style="--c:var(--uB)"><i>B</i><span>Elementos básicos</span></div>
+      <div class="est on" style="--c:var(--uC)"><i>C</i><span>Control</span></div>
+      <div class="est on" style="--c:var(--uD)"><i>D</i><span>Funciones</span></div>
+      <div class="est on" style="--c:var(--uE)"><i>E</i><span>Punteros</span></div>
+      <div class="est on" style="--c:var(--uF)"><i>F</i><span>Arreglos y cadenas</span></div>
+      <div class="est on" style="--c:var(--uG)"><i>G</i><span>Estructuras</span></div>
+      <div class="est on" style="--c:var(--uH)"><i>H</i><span>Clases y objetos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="El recorrido: ocho presentaciones">
+  <h2 class="mask"><span>Cada estación tiene su presentación</span></h2>
+  <p class="body" data-a style="margin-top:8px">Pulse una tarjeta para abrir la unidad en otra pestaña. Son las mismas que vio en clase.</p>
+  <div class="estaciones" data-a>
+    <a href="unidadA.html" target="_blank" rel="noopener" style="--c:var(--uA)"><span class="l">A</span><h3>Introducción</h3><p>Lenguajes, compilador, algoritmos y Git.</p><span class="ab">Abrir la Unidad A</span></a>
+    <a href="unidadB.html" target="_blank" rel="noopener" style="--c:var(--uB)"><span class="l">B</span><h3>Elementos básicos</h3><p>Tipos, variables, constantes y operadores.</p><span class="ab">Abrir la Unidad B</span></a>
+    <a href="unidadC.html" target="_blank" rel="noopener" style="--c:var(--uC)"><span class="l">C</span><h3>Estructuras de control</h3><p><code>if</code>, <code>switch</code>, <code>for</code> y <code>while</code>.</p><span class="ab">Abrir la Unidad C</span></a>
+    <a href="unidadD.html" target="_blank" rel="noopener" style="--c:var(--uD)"><span class="l">D</span><h3>Funciones</h3><p>Parámetros, <code>return</code>, bibliotecas y recursión.</p><span class="ab">Abrir la Unidad D</span></a>
+    <a href="unidadE.html" target="_blank" rel="noopener" style="--c:var(--uE)"><span class="l">E</span><h3>Punteros</h3><p><code>&amp;</code>, <code>*</code>, paso por dirección y memoria.</p><span class="ab">Abrir la Unidad E</span></a>
+    <a href="unidadF.html" target="_blank" rel="noopener" style="--c:var(--uF)"><span class="l">F</span><h3>Arreglos y cadenas</h3><p>Recorridos, matrices, <code>char[]</code> y <code>string</code>.</p><span class="ab">Abrir la Unidad F</span></a>
+    <a href="unidadG.html" target="_blank" rel="noopener" style="--c:var(--uG)"><span class="l">G</span><h3>Estructuras y uniones</h3><p><code>struct</code>, punto, flecha y <code>union</code>.</p><span class="ab">Abrir la Unidad G</span></a>
+    <a href="unidadH.html" target="_blank" rel="noopener" style="--c:var(--uH)"><span class="l">H</span><h3>Clases y objetos</h3><p><code>private</code>, constructores, <code>static</code> y operadores.</p><span class="ab">Abrir la Unidad H</span></a>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="Cómo buscar en las presentaciones">
+  <h2 class="mask"><span>Busque por la pregunta, no por la página</span></h2>
+  <div class="teclas" data-a style="margin-top:20px">
+    <div><kbd>I</kbd><p>Abre el <b>índice</b> con el título de cada lámina. Es el atajo más rápido.</p></div>
+    <div><kbd>← →</kbd><p>Avanza o retrocede. La barra de abajo salta a cualquier lámina.</p></div>
+    <div><kbd>F</kbd><p>Pantalla completa. <kbd style="font-size:18px;padding:2px 8px;margin:0">Esc</kbd> para salir.</p></div>
+    <div><kbd>Ctrl F</kbd><p>Busca una palabra en la página, por ejemplo <code>toupper</code> o <code>static</code>.</p></div>
+  </div>
+  <table class="t busca" data-a style="margin-top:18px">
+    <tr><th>Si necesita recordar…</th><th>Abra</th></tr>
+    <tr><td>Cómo se compila; qué significa un error o un aviso de g++</td><td>A y B</td></tr>
+    <tr><td>Operadores, <code>&amp;&amp;</code> y <code>||</code>, <code>if</code> y ciclos <code>for</code></td><td>B y C</td></tr>
+    <tr><td>Funciones con <code>return</code>, funciones <code>bool</code>, <code>toupper</code></td><td>D</td></tr>
+    <tr><td>Pasar la dirección de una variable con <code>&amp;</code> y cambiarla con <code>*</code></td><td>E</td></tr>
+    <tr><td>Recorrer un arreglo, pasarlo a una función, trabajar con <code>string</code></td><td>F</td></tr>
+    <tr><td>Declarar una <code>struct</code>, el operador flecha <code>-&gt;</code></td><td>G</td></tr>
+    <tr><td>Clases, constructor, <code>const</code>, <code>this</code>, <code>static</code>, <code>::</code></td><td>H</td></tr>
+  </table>
+</section>
+
+<!-- 4 -->
+<section class="slide chapter" data-title="Parada 1: del código al programa (A y B)">
+  <div style="display:flex;flex-direction:column;height:100%">
+    <h1 class="mask"><span>Del código al programa</span></h1>
+    <p class="lead" data-a>El compilador es el primer lector de su trabajo. Aprender a leerle los mensajes ahorra la mitad del tiempo.</p>
+    <div class="linea" data-a>
+      <div class="est on" style="--c:var(--uA)"><i>A</i><span>Introducción</span></div>
+      <div class="est on" style="--c:var(--uB)"><i>B</i><span>Elementos básicos</span></div>
+      <div class="est" style="--c:var(--uC)"><i>C</i><span>Control</span></div>
+      <div class="est" style="--c:var(--uD)"><i>D</i><span>Funciones</span></div>
+      <div class="est" style="--c:var(--uE)"><i>E</i><span>Punteros</span></div>
+      <div class="est" style="--c:var(--uF)"><i>F</i><span>Arreglos y cadenas</span></div>
+      <div class="est" style="--c:var(--uG)"><i>G</i><span>Estructuras</span></div>
+      <div class="est" style="--c:var(--uH)"><i>H</i><span>Clases y objetos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="Leer los mensajes de g++">
+  <h2 class="mask"><span>Lea el primer mensaje, no el último</span></h2>
+  <div class="msgs" data-tabs="m1" data-a style="margin-top:18px">
+    <div class="row"><button data-tab="m1">Falta un ;</button><button data-tab="m2">Nombre mal escrito</button><button data-tab="m3">Punto en vez de flecha</button><button data-tab="m4">Algo privado</button><button data-tab="m5">Parámetro sin usar</button></div>
+    <div data-panel="m1">
+      <div class="term"><span class="p">$ g++ -std=c++17 -Wall -Wextra caja.cpp -o caja</span>
+<span class="e">caja.cpp:5:5: error: expected ',' or ';' before 'cout'</span></div>
+      <div class="explica"><div><h3>Qué pasó <span class="badge">error</span></h3><p>La línea 4 (<code>int x = 5</code>) quedó sin punto y coma. g++ lo nota al llegar a la línea 5.</p></div><div><h3>Qué hacer</h3><p>Mire la línea del mensaje <b>y la de arriba</b>. El error suele estar justo antes.</p></div></div>
+    </div>
+    <div data-panel="m2">
+      <div class="term"><span class="p">$ g++ -std=c++17 -Wall -Wextra caja.cpp -o caja</span>
+<span class="e">caja.cpp:3:37: error: 'totl' was not declared in this scope; did you mean 'total'?</span></div>
+      <div class="explica"><div><h3>Qué pasó <span class="badge">error</span></h3><p>Se usa un nombre que no existe en ese lugar: mal escrito, sin declarar o declarado dentro de otras llaves.</p></div><div><h3>Qué hacer</h3><p>Lea la sugerencia <code>did you mean</code>. Revise mayúsculas: <code>Total</code> y <code>total</code> son nombres distintos.</p></div></div>
+    </div>
+    <div data-panel="m3">
+      <div class="term"><span class="p">$ g++ -std=c++17 -Wall -Wextra libros.cpp -o libros</span>
+<span class="e">libros.cpp:4:40: error: request for member 'titulo' in 'p', which is of pointer type 'Libro*' (maybe you meant to use '-&gt;' ?)</span></div>
+      <div class="explica"><div><h3>Qué pasó <span class="badge">error</span></h3><p><code>p</code> es un puntero a una <code>struct</code> y se escribió <code>p.titulo</code>.</p></div><div><h3>Qué hacer</h3><p>Con un puntero se usa la flecha: <code>p-&gt;titulo</code>. Con la variable misma, el punto (Unidad G).</p></div></div>
+    </div>
+    <div data-panel="m4">
+      <div class="term"><span class="p">$ g++ -std=c++17 -Wall -Wextra casillero.cpp -o casillero</span>
+<span class="e">casillero.cpp:51:7: error: 'std::string Casillero::dueno' is private within this context</span></div>
+      <div class="explica"><div><h3>Qué pasó <span class="badge">error</span></h3><p><code>main</code> trató de tocar un atributo <code>private</code>. Desde afuera de la clase no se puede.</p></div><div><h3>Qué hacer</h3><p>Use un método <code>public</code> de la clase (Unidad H). Así se cumplen sus reglas.</p></div></div>
+    </div>
+    <div data-panel="m5">
+      <div class="term"><span class="p">$ g++ -std=c++17 -Wall -Wextra doble.cpp -o doble</span>
+<span class="w">doble.cpp:1:15: warning: unused parameter 'n' [-Wunused-parameter]</span></div>
+      <div class="explica"><div><h3>Qué pasó <span class="badge w">aviso</span></h3><p>Compila, pero la función recibe <code>n</code> y no lo usa. Casi siempre falta escribir algo.</p></div><div><h3>Qué hacer</h3><p>Un aviso no detiene el programa, pero avisa de una falla. Termine la función y desaparece.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="Tipos y operadores: ¿qué imprime?">
+  <h2 class="mask"><span>¿Qué imprime cada expresión?</span></h2>
+  <p class="body" data-a style="margin-top:8px">Piense la respuesta antes de pulsar. Todas se probaron con g++.</p>
+  <div class="qgrid" data-a>
+    <div class="qc" data-rv-box><code>cout &lt;&lt; 7 / 2;</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal">Imprime <b>3</b>. Dos <code>int</code> dan una división entera: se pierde el decimal.</div></div>
+    <div class="qc" data-rv-box><code>cout &lt;&lt; 7 / 2.0;</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal">Imprime <b>3.5</b>. Basta que un operando sea <code>double</code>.</div></div>
+    <div class="qc" data-rv-box><code>cout &lt;&lt; 7 % 2;</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal">Imprime <b>1</b>, el residuo. Sirve para saber si un número es par.</div></div>
+    <div class="qc" data-rv-box><code>cout &lt;&lt; static_cast&lt;double&gt;(7) / 2;</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal">Imprime <b>3.5</b>. La conversión ocurre antes de dividir.</div></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide chapter" data-title="Parada 2: decidir, repetir y dividir (C y D)">
+  <div style="display:flex;flex-direction:column;height:100%">
+    <h1 class="mask"><span>Decidir, repetir y dividir</span></h1>
+    <p class="lead" data-a>Una condición bien escrita y una función que hace una sola cosa son la mitad de cualquier programa.</p>
+    <div class="linea" data-a>
+      <div class="est" style="--c:var(--uA)"><i>A</i><span>Introducción</span></div>
+      <div class="est" style="--c:var(--uB)"><i>B</i><span>Elementos básicos</span></div>
+      <div class="est on" style="--c:var(--uC)"><i>C</i><span>Control</span></div>
+      <div class="est on" style="--c:var(--uD)"><i>D</i><span>Funciones</span></div>
+      <div class="est" style="--c:var(--uE)"><i>E</i><span>Punteros</span></div>
+      <div class="est" style="--c:var(--uF)"><i>F</i><span>Arreglos y cadenas</span></div>
+      <div class="est" style="--c:var(--uG)"><i>G</i><span>Estructuras</span></div>
+      <div class="est" style="--c:var(--uH)"><i>H</i><span>Clases y objetos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="Un intervalo se escribe con &&">
+  <h2 class="mask"><span>«Entre 18 y 65» se escribe con <code>&amp;&amp;</code></span></h2>
+  <div data-a style="margin-top:22px">
+    <div class="rango"><label for="edad" style="font-size:22px;font-weight:600">Mueva la edad:</label><input type="range" id="edad" min="0" max="100" value="70"><output id="edadv">70</output></div>
+  </div>
+  <div class="cmp" data-a>
+    <div class="mal"><h3>Como en matemáticas</h3><code class="ex">18 &lt;= edad &lt;= 65</code><span class="res" id="r1"></span><p>C++ evalúa <code>18 &lt;= edad</code> primero: da 0 o 1, y 0 o 1 siempre es menor que 65. Con <code>-Wall</code>, g++ da dos avisos; uno dice <code>comparisons like 'X&lt;=Y&lt;=Z' do not have their mathematical meaning</code>.</p></div>
+    <div class="bien"><h3>Como en C++</h3><code class="ex">edad &gt;= 18 &amp;&amp; edad &lt;= 65</code><span class="res" id="r2"></span><p>Dos comparaciones unidas con <code>&amp;&amp;</code>: las dos deben cumplirse. Para «18 y 65 incluidos» se usan <code>&gt;=</code> y <code>&lt;=</code>.</p></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="Una función recibe copias y devuelve un valor">
+  <h2 class="mask"><span>Recibe copias, devuelve un valor</span></h2>
+  <div data-step="fn" style="display:grid;grid-template-columns:650px 1fr;gap:28px;margin-top:20px">
+    <div data-a>
+      <pre class="code c19 nums" style="counter-reset:ln 0">double conDescuento(double total, int cantidad) {
+    if (cantidad &gt;= 10) {
+        total = total * 0.85;
+    }
+    return total;
+}
+int main() {
+    double t = 20.00;
+    cout &lt;&lt; conDescuento(t, 12) &lt;&lt; endl;
+    cout &lt;&lt; t &lt;&lt; endl;
+}</pre>
+      <div class="row" style="margin-top:12px"><button class="go" data-s="next">Siguiente paso</button><button data-s="reset">Reiniciar</button><span class="small stepn"></span></div>
+    </div>
+    <div class="ws" data-a>
+      <div class="marcos">
+        <div class="marco" style="--c:var(--uD)" data-id="fm" hidden><h3>main</h3><div class="vars"><div><small>double t</small><b data-id="t">20</b></div></div></div>
+        <div class="marco" style="--c:var(--uC)" data-id="ff" hidden><h3>conDescuento (copias)</h3><div class="vars"><div><small>double total</small><b data-id="total">20</b></div><div><small>int cantidad</small><b data-id="cant">12</b></div></div></div>
+      </div>
+      <div class="term" data-id="out" style="margin-top:12px;min-height:84px"><span class="p">$ ./descuento</span>
+</div>
+      <p class="msg" data-id="msg" style="margin-top:12px;min-height:96px">El programa empieza en main. Pulse «Siguiente paso».</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide chapter" data-title="Parada 3: memoria, arreglos y cadenas (E y F)">
+  <div style="display:flex;flex-direction:column;height:100%">
+    <h1 class="mask"><span>Direcciones, filas y letras</span></h1>
+    <p class="lead" data-a>Un puntero guarda dónde vive un dato; un arreglo pone muchos datos en fila; un <code>string</code> es una fila de letras.</p>
+    <div class="linea" data-a>
+      <div class="est" style="--c:var(--uA)"><i>A</i><span>Introducción</span></div>
+      <div class="est" style="--c:var(--uB)"><i>B</i><span>Elementos básicos</span></div>
+      <div class="est" style="--c:var(--uC)"><i>C</i><span>Control</span></div>
+      <div class="est" style="--c:var(--uD)"><i>D</i><span>Funciones</span></div>
+      <div class="est on" style="--c:var(--uE)"><i>E</i><span>Punteros</span></div>
+      <div class="est on" style="--c:var(--uF)"><i>F</i><span>Arreglos y cadenas</span></div>
+      <div class="est" style="--c:var(--uG)"><i>G</i><span>Estructuras</span></div>
+      <div class="est" style="--c:var(--uH)"><i>H</i><span>Clases y objetos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="Copia o dirección">
+  <h2 class="mask"><span>Con una copia no se cambia el original</span></h2>
+  <div class="cols" data-a style="grid-template-columns:1fr 1fr;gap:28px;margin-top:20px">
+    <div>
+      <pre class="code c19">void subirCopia(int x) {
+    x = x + 5;
+}
+void subir(int* p) {
+    *p = *p + 5;
+}
+int main() {
+    int n = 10;
+    subirCopia(n);
+    cout &lt;&lt; n &lt;&lt; endl;
+    subir(&amp;n);
+    cout &lt;&lt; n &lt;&lt; endl;
+}</pre>
+    </div>
+    <div data-rv-box>
+      <p class="body"><code>&amp;n</code> es la <b>dirección</b> de <code>n</code>. Dentro de <code>subir</code>, <code>*p</code> es la variable que vive en esa dirección.</p>
+      <div class="mem">
+        <div class="caja"><small>n en main</small><b>10</b></div>
+        <div class="caja copia"><small>x (copia)</small><b>10</b></div>
+        <div class="caja" style="border-top-color:var(--uD)"><small>p</small><b style="font-size:24px;line-height:40px">&amp;n</b></div>
+      </div>
+      <button data-rv="Ocultar" style="margin-top:16px">¿Qué imprime?</button>
+      <div class="reveal msg" style="margin-top:12px">Imprime <b>10</b> y luego <b>15</b>. <code>subirCopia</code> cambió su copia <code>x</code>; <code>subir</code> cambió a <code>n</code> por medio de su dirección. Ojo: <code>p = p + 5;</code> movería el puntero y no cambiaría el dato.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="Arreglos: el valor o la posición">
+  <h2 class="mask"><span>¿Me piden el valor o la posición?</span></h2>
+  <div class="cols" data-a style="grid-template-columns:560px 1fr;gap:28px;margin-top:18px">
+    <pre class="code c19" id="menorCode">int posMenor(int temps[], int cuantos) {
+    int donde = 0;
+    for (int k = 1; k &lt; cuantos; k++) {
+        if (temps[k] &lt; temps[donde]) {
+            donde = k;
+        }
+    }
+    return donde;
+}</pre>
+    <div>
+      <p class="body" style="font-size:21px">Temperaturas máximas de la semana, en °F. La función busca <b>dónde</b> está la más baja.</p>
+      <div class="arr" id="arr"></div>
+      <div class="estado"><div><small>k</small><b id="vi">—</b></div><div><small>donde</small><b id="vpos">0</b></div><div><small>temps[donde]</small><b id="vval">88</b></div></div>
+      <div class="row" style="margin-top:12px"><button class="go" id="mNext">Siguiente vuelta</button><button id="mReset">Reiniciar</button></div>
+      <p class="msg" id="mMsg" style="margin-top:12px;min-height:88px">donde empieza en 0: por ahora, la más baja es la primera.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="Cadenas: ¿qué imprime?">
+  <h2 class="mask"><span>Un <code>string</code> también se recorre</span></h2>
+  <p class="body" data-a style="margin-top:8px">Con <code>string c = "manati";</code> ¿qué imprime cada línea? Todas se probaron con g++.</p>
+  <div class="qgrid c3" data-a>
+    <div class="qc" data-rv-box><code>c.size()</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal"><b>6</b>: la cantidad de letras.</div></div>
+    <div class="qc" data-rv-box><code>c[0]</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal"><b>m</b>: la primera letra está en la posición 0.</div></div>
+    <div class="qc" data-rv-box><code>toupper(c[0])</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal"><b>77</b>: <code>toupper</code> devuelve un <code>int</code>, el código de la «M».</div></div>
+    <div class="qc" data-rv-box><code>static_cast&lt;char&gt;(toupper(c[0]))</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal"><b>M</b>: convertido a <code>char</code>, se ve la letra.</div></div>
+    <div class="qc" data-rv-box><code>c.substr(0, 3)</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal"><b>man</b>: tres letras desde la posición 0.</div></div>
+    <div class="qc" data-rv-box><code>c + "-" + to_string(7)</code><button data-rv="Ocultar">Ver respuesta</button><div class="reveal"><b>manati-7</b>: <code>+</code> pega textos; <code>to_string</code> convierte el número en texto.</div></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide chapter" data-title="Parada 4: estructuras y clases (G y H)">
+  <div style="display:flex;flex-direction:column;height:100%">
+    <h1 class="mask"><span>De la ficha al objeto</span></h1>
+    <p class="lead" data-a>Una <code>struct</code> agrupa datos con nombre. Una clase, además, decide quién puede cambiarlos y con qué reglas.</p>
+    <div class="linea" data-a>
+      <div class="est" style="--c:var(--uA)"><i>A</i><span>Introducción</span></div>
+      <div class="est" style="--c:var(--uB)"><i>B</i><span>Elementos básicos</span></div>
+      <div class="est" style="--c:var(--uC)"><i>C</i><span>Control</span></div>
+      <div class="est" style="--c:var(--uD)"><i>D</i><span>Funciones</span></div>
+      <div class="est" style="--c:var(--uE)"><i>E</i><span>Punteros</span></div>
+      <div class="est" style="--c:var(--uF)"><i>F</i><span>Arreglos y cadenas</span></div>
+      <div class="est on" style="--c:var(--uG)"><i>G</i><span>Estructuras</span></div>
+      <div class="est on" style="--c:var(--uH)"><i>H</i><span>Clases y objetos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-title="Punto o flecha">
+  <h2 class="mask"><span>¿Punto o flecha? Pulse cada línea</span></h2>
+  <div class="cols" data-a style="grid-template-columns:470px 1fr;gap:28px;margin-top:20px">
+    <pre class="code c20">struct Libro {
+    string titulo;
+    int copias;
+};
+Libro b = {"Cien cuentos", 3};
+Libro* p = &amp;b;
+Libro lista[5];</pre>
+    <div>
+      <div class="ver" id="ver">
+        <button data-ok="1" data-m="b es la ficha misma: se usa el punto.">b.titulo</button>
+        <button data-ok="0" data-m="p es un puntero: g++ da «request for member 'titulo' in 'p', which is of pointer type» y sugiere usar -&gt;.">p.titulo</button>
+        <button data-ok="1" data-m="Con un puntero se usa la flecha.">p-&gt;titulo</button>
+        <button data-ok="1" data-m="Es lo mismo que p-&gt;titulo: primero *p da la ficha y luego el punto. Los paréntesis son obligatorios.">(*p).titulo</button>
+        <button data-ok="1" data-m="lista[2] es una ficha del arreglo: se usa el punto.">lista[2].copias</button>
+        <button data-ok="1" data-m="&amp;lista[2] es la dirección de esa ficha. Así se pasa a una función que recibe Libro*.">(&amp;lista[2])-&gt;copias</button>
+      </div>
+      <p class="msg" id="verMsg" style="margin-top:14px;min-height:88px">Verde compila; rojo da error. Decida antes de pulsar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-title="Las partes de una clase">
+  <h2 class="mask"><span>Una clase con sus reglas adentro</span></h2>
+  <div class="anat" data-tabs="a1" data-a style="display:grid;grid-template-columns:540px 1fr;gap:28px;margin-top:16px">
+    <pre class="code c17" id="cas">class Casillero {
+private:
+    int numero;
+    string dueno;
+    static int ocupados;
+public:
+    Casillero(int numero);
+    bool asignar(string nombre);
+    int getNumero() const;
+    static int getOcupados();
+};
+int Casillero::ocupados = 0;
+bool Casillero::asignar(string nombre) {
+    if (nombre == "" || dueno != "") {
+        return false;
+    }
+    dueno = nombre;
+    ocupados++;
+    return true;
+}</pre>
+    <div>
+      <div class="row"><button data-tab="a1">private y public</button><button data-tab="a2">Constructor</button><button data-tab="a3">const y static</button><button data-tab="a4">Definir afuera</button></div>
+      <div data-panel="a1" data-lines="1,2,3,4,5"><p class="nota" style="margin-top:14px">Lo <code>private</code> solo lo tocan los métodos de la clase. Lo <code>public</code> es el mostrador: lo que <code>main</code> puede usar.</p><p class="nota">Un método <code>bool</code> que valida, como <code>asignar</code>, devuelve <code>false</code> y <b>no cambia nada</b> cuando el pedido no cumple las reglas.</p></div>
+      <div data-panel="a2" hidden data-lines="6"><p class="nota" style="margin-top:14px">El constructor se llama como la clase y no tiene tipo de retorno. Corre una vez, al crear el objeto: <code>Casillero c(14);</code></p><p class="nota">Si el parámetro se llama igual que el atributo, <code>this-&gt;numero = numero;</code> distingue el atributo del parámetro.</p></div>
+      <div data-panel="a3" hidden data-lines="4,8,9,11"><p class="nota" style="margin-top:14px"><code>const</code> al final promete que el método solo lee: <code>getNumero</code> no cambia el objeto.</p><p class="nota">Un atributo <code>static</code> es uno solo para toda la clase. Se le da valor afuera: <code>int Casillero::ocupados = 0;</code> y se llama <code>Casillero::getOcupados()</code>.</p></div>
+      <div data-panel="a4" hidden data-lines="12,13,14,15,16,17,18,19"><p class="nota" style="margin-top:14px">Adentro se <b>declara</b> el método; afuera se <b>define</b> con el nombre de la clase y <code>::</code> delante.</p><p class="nota">Dentro de la definición se usan los atributos privados por su nombre: <code>dueno</code>, <code>ocupados</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-title="¿Compila? Cinco líneas de main">
+  <h2 class="mask"><span>¿Compila esta línea en <code>main</code>?</span></h2>
+  <div class="cols" data-a style="grid-template-columns:1fr 1fr;gap:28px;margin-top:20px">
+    <div>
+      <p class="body">Con la clase <code>Casillero</code> de la lámina anterior y <code>Casillero c(14);</code> ya creado:</p>
+      <div class="ver" id="ver2" style="grid-template-columns:1fr;margin-top:12px">
+        <button data-ok="1" data-m="asignar es public. Devuelve true la primera vez y false si el casillero ya tiene dueño.">c.asignar("Ana");</button>
+        <button data-ok="0" data-m="dueno es private: «'std::string Casillero::dueno' is private within this context».">c.dueno = "Luis";</button>
+        <button data-ok="1" data-m="Un método static se llama con el nombre de la clase y ::.">Casillero::getOcupados();</button>
+        <button data-ok="0" data-m="getNumero devuelve una copia del número; no se le puede asignar: «lvalue required as left operand of assignment».">c.getNumero() = 5;</button>
+        <button data-ok="0" data-m="El único constructor pide un int: «no matching function for call to 'Casillero::Casillero()'».">Casillero d;</button>
+      </div>
+    </div>
+    <div>
+      <p class="msg" id="ver2Msg" style="min-height:150px">Verde compila; rojo da error. Los mensajes son los que dio g++ 13.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide field-hi" data-title="Discusión: cuando un TODO no sale">
+  <p class="q mask"><span>Un TODO no le sale y el reloj corre. ¿Qué hace primero?</span></p>
+  <div data-rv-box data-a>
+    <div class="timer" data-timer="180"></div>
+    <button data-rv="Ocultar" style="margin-top:6px;background:var(--ink);color:#fff">Una respuesta posible</button>
+    <div class="reveal resp">Compilar y leer el <b>primer</b> mensaje. Si compila, comparar la salida con la esperada y hacer una traza en papel con un caso pequeño. Si en diez minutos no avanza, dejar lo que tiene (vale crédito parcial) y seguir con otro TODO.</div>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-title="Estrategia para una evaluación práctica">
+  <h2 class="mask"><span>Seis hábitos para programar con reloj</span></h2>
+  <ol class="pasos" data-a>
+    <li><h3>Lea todo primero</h3><p>Cinco minutos para ver qué piden y cuánto vale cada parte.</p></li>
+    <li><h3>Compile antes de empezar</h3><p>Confirme que el código base corre en su computadora.</p></li>
+    <li><h3>Un TODO a la vez</h3><p>Escriba poco, compile, corrija. Nunca diez líneas sin compilar.</p></li>
+    <li><h3>Compare la salida</h3><p>Línea por línea con la esperada: espacios, mayúsculas y decimales cuentan.</p></li>
+    <li><h3>Busque con el índice</h3><p>Tecla <b>I</b> en la presentación de la unidad, no lámina por lámina.</p></li>
+    <li><h3>Guarde y entregue a tiempo</h3><p>Suba el archivo con margen. Lo incompleto se deja: vale crédito parcial.</p></li>
+  </ol>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-title="Lo esencial de A a H">
+  <h2 class="mask"><span>Lo esencial, estación por estación</span></h2>
+  <div class="ess" data-a>
+    <div style="--c:var(--uA)"><b class="l">A</b><span>g++ traduce el .cpp a un ejecutable; los errores lo impiden, los avisos alertan. <a href="unidadA.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uE)"><b class="l">E</b><span><code>&amp;x</code> es la dirección; <code>*p</code> es el dato al que apunta <code>p</code>. <a href="unidadE.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uB)"><b class="l">B</b><span>El tipo decide el resultado: <code>7 / 2</code> da 3. <a href="unidadB.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uF)"><b class="l">F</b><span>Los índices van de 0 a n − 1; el valor no es la posición. <a href="unidadF.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uC)"><b class="l">C</b><span>Un intervalo se escribe con <code>&amp;&amp;</code>: <code>x &gt;= a &amp;&amp; x &lt;= b</code>. <a href="unidadC.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uG)"><b class="l">G</b><span>Punto con la variable; flecha con el puntero. <a href="unidadG.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uD)"><b class="l">D</b><span>Los parámetros son copias; el resultado sale con <code>return</code>. <a href="unidadD.html" target="_blank" rel="noopener">Abrir</a></span></div>
+    <div style="--c:var(--uH)"><b class="l">H</b><span>Lo <code>private</code> se cambia solo con métodos que validan. <a href="unidadH.html" target="_blank" rel="noopener">Abrir</a></span></div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-title="Referencias">
+  <h2 class="mask"><span>Referencias</span></h2>
+  <ul class="refs" data-a>
+    <li>cppreference.com. (s.f.). <i>Arithmetic operators</i>; <i>Member access operators</i>; <i>std::basic_string</i>; <i>std::toupper</i>. <a href="https://en.cppreference.com/" target="_blank" rel="noopener">https://en.cppreference.com/</a></li>
+    <li>Free Software Foundation. (s.f.). <i>Using the GNU Compiler Collection (GCC 13)</i>: opciones <code>-Wall</code> y <code>-Wextra</code>. <a href="https://gcc.gnu.org/onlinedocs/" target="_blank" rel="noopener">https://gcc.gnu.org/onlinedocs/</a></li>
+    <li>Instituto Tecnológico de Puerto Rico. (2026). <i>Prontuario TESI 2105: Programación Orientada a Objetos</i> (rev. mayo de 2026).</li>
+    <li>TESI 2105. (2026). <i>Presentaciones interactivas de las Unidades A a H</i>. <a href="index.html" target="_blank" rel="noopener">Portal del curso</a></li>
+  </ul>
+  <p class="small" data-a style="margin-top:22px">Todos los ejemplos de esta presentación se compilaron y ejecutaron con g++ 13.3 (<code>-std=c++17 -Wall -Wextra</code>). Los datos son ficticios.</p>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+/* paso a paso de conDescuento (líneas contadas desde 0) */
+Deck.steps.fn=[
+ {l:7,show:['fm'],flash:['t'],msg:'main crea t con 20.00 (cout lo imprime como 20).'},
+ {l:8,msg:'Se llama a conDescuento(t, 12). Viajan los valores 20 y 12, no las variables.'},
+ {l:0,show:['ff'],flash:['total','cant'],msg:'La función recibe copias: total vale 20 y cantidad vale 12.'},
+ {l:1,msg:'¿cantidad >= 10? 12 >= 10 es verdadero: entra al if.'},
+ {l:2,set:{total:'17'},flash:['total'],msg:'total = 20 * 0.85 = 17. Cambia la copia; t en main sigue en 20.'},
+ {l:4,hide:['ff'],msg:'return total devuelve 17 a main. La copia desaparece.'},
+ {l:8,out:'17',msg:'cout imprime lo que devolvió la función: 17.'},
+ {l:9,out:'20',flash:['t'],msg:'t sigue valiendo 20. Verificado con g++: imprime 17 y luego 20.'}
+];
+
+/* intervalo */
+(function(){
+  var r=document.getElementById('edad'),o=document.getElementById('edadv'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
+  function upd(){var e=+r.value;o.textContent=e;
+    var a=((18<=e)?1:0)<=65, b=e>=18&&e<=65;
+    r1.textContent=a?'true: entra':'false: no entra';r1.className='res '+(a===b?'v':'f');
+    r2.textContent=b?'true: entra':'false: no entra';r2.className='res v';}
+  r.addEventListener('input',upd);upd();
+})();
+
+/* posición del menor */
+(function(){
+  var d=[88,91,86,93,84],dias=['lun','mar','mié','jue','vie'],arr=document.getElementById('arr');
+  arr.innerHTML=d.map(function(v,i){return '<div><small>['+i+'] '+dias[i]+'</small><b>'+v+'</b></div>';}).join('');
+  var cells=arr.children,i,pos,msg=document.getElementById('mMsg'),nb=document.getElementById('mNext');
+  function draw(){[].forEach.call(cells,function(c,j){c.classList.toggle('i',j===i);c.classList.toggle('pos',j===pos);});
+    document.getElementById('vi').textContent=i>=1&&i<d.length?i:'—';document.getElementById('vpos').textContent=pos;document.getElementById('vval').textContent=d[pos];}
+  function reset(){i=0;pos=0;draw();msg.textContent='donde empieza en 0: por ahora, la más baja es la primera.';nb.disabled=false;}
+  nb.onclick=function(){
+    i++;
+    if(i<d.length){
+      var antes=d[pos];
+      if(d[i]<antes){pos=i;msg.textContent='k = '+i+': ¿'+d[i]+' < '+antes+'? Sí. donde cambia a '+i+'.';}
+      else msg.textContent='k = '+i+': ¿'+d[i]+' < '+antes+'? No. donde se queda en '+pos+'.';
+    } else {msg.textContent='Termina el ciclo y return donde devuelve '+pos+' (la posición), no '+d[pos]+' (el valor). Si se usara el valor como índice, temps['+d[pos]+'] se saldría del arreglo.';nb.disabled=true;}
+    draw();};
+  document.getElementById('mReset').onclick=reset;reset();
+})();
+
+/* veredictos */
+[['ver','verMsg'],['ver2','ver2Msg']].forEach(function(p){
+  var box=document.getElementById(p[0]),m=document.getElementById(p[1]);
+  [].forEach.call(box.querySelectorAll('button'),function(b){
+    b.onclick=function(){var ok=b.dataset.ok==='1';b.classList.remove('si','no');b.classList.add(ok?'si':'no');
+      if(!b.querySelector('.v')){var s=document.createElement('span');s.className='v';s.textContent=ok?'compila':'error';b.appendChild(s);}
+      m.textContent=b.dataset.m;};
+  });
+});
+
+/* resaltar líneas de la clase según la pestaña */
+(function(){
+  var pre=document.getElementById('cas'),w=pre.parentNode;
+  function lit(){var p=w.querySelector('[data-panel]:not([hidden])');if(!p)return;var ls=p.dataset.lines.split(',').map(Number);
+    [].forEach.call(pre.querySelectorAll('.ln'),function(l,j){l.classList.toggle('lit',ls.indexOf(j)>=0);});}
+  [].forEach.call(w.querySelectorAll('[data-tab]'),function(b){b.addEventListener('click',lit);});lit();
+})();
+
+Deck.start();
+</script>
+</body>
+</html>
